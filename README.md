@@ -1,0 +1,42 @@
+# Zippto Night Owl: are late-night orders making or losing money?
+
+India AI Open · Round 2 · Data Analyst (Gen AI) · Build
+
+Zippto launched midnight-to-4 AM delivery in 4 cities on 28 Sep 2026 and waived the night delivery fee for a random half of customers. This repo cleans 16 weeks of orders, builds contribution margin per order, answers the 12 business questions, reads out the free-delivery experiment and powers the dashboard.
+
+| Deliverable | Link |
+|---|---|
+| Report (incl. CFO memo) | _coming_ |
+| Live dashboard | _coming_ |
+
+## How to reproduce
+
+```bash
+pip install -r requirements.txt
+python src/download_data.py   # raw CSVs -> data/raw/
+python src/run_pipeline.py    # runs sql/*.sql in order -> data/clean/*.parquet + outputs/
+```
+
+## Repo layout
+
+| Path | What it is |
+|---|---|
+| `sql/01_clean.sql` | Data cleaning (M1): test orders, city names, UTC/IST, duplicates, refunds, plus integrity checks |
+| `src/run_pipeline.py` | Runs every SQL file in order, exports clean tables to `data/clean/`, writes the data-quality log |
+| `docs/DAILY_REPORT.md` | Day-by-day project journal: what was done, why, and how it was checked |
+| `report/REPORT.md` | The submission report (exported to PDF at the end) |
+| `outputs/data_quality.md` | M1 table: issue, rows affected, fix, rows before and after |
+| `AI_LOG.md` | M7: where AI helped, how it was checked, where it was wrong |
+
+## Key definitions
+
+- **Time zone:** everything in IST. `legacy_pos` timestamps are UTC (`...Z`) and are shifted +5:30.
+- **Night:** order placed 00:00-03:59 IST. Service runs 06:00-24:00 by day and 00:00-04:00 by night; there are no orders 04:00-06:00.
+- **Hour bands:** Night 00-04 · Morning 06-12 · Afternoon 12-17 · Evening 17-22 · Late 22-24.
+- **Weeks:** week 1 starts Mon 3 Aug 2026. Night launch and experiment start on Mon 28 Sep = week 9 (weeks 1-8 pre, 9-16 post).
+- **Refunds:** attached to the original order (`net_gmv = gmv - refund_amount`) and counted in the original order's hour, not at refund time.
+- **On time:** delivered orders where `delivered_minutes <= promised_minutes`.
+
+## Data quality summary (M1)
+
+340,249 raw rows → **325,642 real orders** (316,981 delivered, 8,661 cancelled; 10,005 delivered orders carry a refund). Full table with counts: [`outputs/data_quality.md`](outputs/data_quality.md).
