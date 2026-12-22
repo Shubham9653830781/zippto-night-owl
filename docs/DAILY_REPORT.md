@@ -47,7 +47,7 @@ Read this from top to bottom and you can explain the whole project.
 | Item | Status |
 |---|---|
 | M1 Data quality | ✅ Done (Day 1) |
-| M2 Unit economics | ⏳ Day 2 |
+| M2 Unit economics | ✅ Done (Day 2) |
 | M3 12 questions | ⏳ waiting for the questions |
 | M4 Experiment | ⏳ Day 3 |
 | M5 Dashboard | ⏳ Day 4 |
@@ -68,6 +68,10 @@ Read this from top to bottom and you can explain the whole project.
 | **IST / UTC** | Indian Standard Time = UTC + 5 hours 30 minutes |
 | **Control / treatment** | Control = normal fee. Treatment (`free_delivery`) = no night fee. |
 | **Randomisation check** | Proof that the two groups were similar before the experiment, so any difference after is caused by free delivery |
+| **Store-night** | One night-enabled store open for one night (00:00-04:00). 16 stores × 56 nights = 896 store-nights, each costing ₹2,300. |
+| **Allocation** | Splitting a shared cost across orders. Here: ₹2,300 ÷ the orders that store delivered that night. |
+| **Break-even** | The volume at which profit is exactly 0. Here: orders per store-night = ₹2,300 ÷ profit per order before store cost. |
+| **Sensitivity check** | Re-running the numbers with a different reasonable assumption to see if the conclusion changes |
 
 ---
 
@@ -202,3 +206,119 @@ Read this from top to bottom and you can explain the whole project.
 > A: They are real customer attempts, needed for cancellation questions. I flag them and exclude them from revenue and on-time metrics.
 
 **Next (Day 2):** unit economics, i.e. the contribution margin per order by hour band and city, and the answer to "are night orders margin-positive?"
+
+---
+
+### Day 2 · Tue 22 Dec: Unit economics (M2)
+
+**Goal:** for every delivered order, work out how much money Zippto really makes after all costs, then compare night with day, city by city. This answers the CFO's question directly.
+
+**Files created today:**
+| File | What it does |
+|---|---|
+| `sql/02_unit_economics.sql` | Builds the margin of every delivered order, then all the summary tables |
+| `src/run_pipeline.py` (updated) | Now also runs file 02 and writes the M2 tables to `outputs/` |
+| `outputs/unit_economics.md` | Every M2 table in one file (generated automatically) |
+| `src/charts_unit_economics.py` | Draws the 3 charts in `report/figures/` |
+| `report/REPORT.md` (section 4) | The M2 write-up for the judges |
+
+#### The answer in one line
+**Night orders lose ₹24.36 each. Day orders make ₹94.88 each.** In 8 weeks nights lost ₹7.15 lakh, about ₹89,000 a week.
+
+#### How the margin is calculated (learn this by heart)
+Take one delivered order and go step by step:
+
+```
+GMV                                   e.g. ₹475   (price of the goods)
+− refund on this order                             (attached in Day 1)
+= net GMV
+− discount                                         (promo code, max ₹75)
+× 22%                                 = goods margin (Zippto keeps 22% of the sale)
++ delivery fee                        (₹15 by day; ₹25 at night, or ₹0 for free-delivery customers)
+= NET REVENUE
+− rider cost                          (₹58 at night, ₹42 at 22-24, ₹34 by day)
+− packaging                           (₹7)
+− night store cost                    (₹2,300 ÷ orders that store delivered that night)
+= CONTRIBUTION MARGIN
+```
+
+**Average night order:** revenue ₹110.87 − rider ₹58 − packaging ₹7 = **+₹45.87**, then − store ₹70.23 = **−₹24.36**.
+**Average day order:** revenue ₹136.69 − rider ₹34.81 − packaging ₹7 = **+₹94.88**. There is no night store cost by day.
+
+#### Key decisions (and why)
+1. **How to spread the ₹2,300 store cost.** The cost sheet says to spread it over *that store-night's* orders. So a store with 20 orders that night charges ₹115 to each order, and one with 50 orders charges ₹46. We first built a table of all 896 store-nights, *including any with zero orders*, because the cost is paid even if nobody orders. In this data every store-night had at least 10 orders, so the total charged to orders equals the total cost paid (₹20.61 lakh). A check in the SQL makes sure.
+2. **Day orders get no store cost.** The cost sheet only lists the *extra* cost of opening at night. The day store costs exist anyway and don't change because of nights.
+3. **Compare like with like.** The main tables use only the 8 weeks after launch, so night and day cover the same period.
+4. **Refunds.** The main method treats a refund as undoing part of the sale. The harsher alternative treats the refunded cash as fully lost. Night becomes −₹34.44 instead of −₹24.36, which is still negative. **The conclusion doesn't depend on this choice.**
+5. **Cancelled orders** have no revenue and no cost, so they're left out of the margin.
+
+#### What we found
+**1. Night loses money, day makes money.**
+| | Night | Day |
+|---|---:|---:|
+| Average order (AOV) | ₹475 | ₹575 |
+| Net revenue | ₹110.87 | ₹136.69 |
+| Rider | ₹58 | ₹34.81 |
+| Store cost | ₹70.23 | ₹0 |
+| **Contribution margin** | **−₹24.36** | **+₹94.88** |
+
+Night loses for three reasons: **smaller baskets** (17% lower AOV), **dearer riders** (₹58 vs ₹34), and **the store cost spread over too few orders**.
+
+**2. The real problem is volume (break-even).**
+- Profit per night order before store cost: ₹45.87
+- Orders needed per store-night to cover ₹2,300: 2,300 ÷ 45.87 = **50**
+- Orders a store actually gets: **33**
+- If every customer paid the ₹25 fee, break-even drops to **39**. If everyone got free delivery, it rises to **67**.
+- Only **11%** of store-nights covered their cost.
+
+**3. The city decides.**
+| City | Orders per store-night | Night CM per order |
+|---|---:|---:|
+| Bengaluru | 45 | −₹4.69 (almost break-even) |
+| Mumbai | 40 | −₹12.34 |
+| Gurugram | 23 | −₹53.49 |
+| Hyderabad | 23 | −₹54.67 |
+
+Gurugram and Hyderabad have half the volume, so they lose **78% of all the night money**.
+
+**4. The free delivery causes most of the loss.**
+- Control customers pay ₹25 at night: −₹11.17 per order.
+- Free-delivery customers pay ₹0: −₹35.74 per order. They cause **79%** of the loss.
+- **Important:** in Bengaluru (+₹7.57) and Mumbai (+₹1.33), night orders from customers who *pay the fee* are already profitable.
+
+**5. It's getting slightly worse.** Night orders fell from 3,946 in week 9 to about 3,540 a week, so store cost per order rose from ₹65 to ₹73.
+
+**6. Night service quality is good.** 80% of night orders are on time, against 67% by day. Refunds are a bit higher: 4.6% against 3.0%.
+
+#### What M2 does NOT answer yet
+Growth's argument is that nights build a **habit**: night customers might order more during the day too. That extra day profit could pay for the night loss. M2 measures nights on their own. **Day 3 (the experiment) and the bonus "day spillover" analysis test the habit argument.** So the honest answer today is: "nights lose money on their own; whether they pay off through more day orders is checked next."
+
+#### How we know it's right
+1. **5 reconciliation checks, all 0:**
+   - store cost charged to orders = store cost paid
+   - every delivered order has a margin
+   - every order has a rider cost
+   - every night order has a store cost
+   - margin = revenue − costs on every row
+2. **Independent rebuild in pandas** from the raw cost sheet gives the same night (−24.36), day (+94.88), break-even (50.1), city and group numbers.
+
+#### Walkthrough practice: questions and answers
+> **Q: How did you compute margin?**
+> A: Per delivered order: net revenue is 22% of GMV after refunds and discounts, plus the delivery fee. Then I subtract the rider cost for that hour, ₹7 packaging, and for night orders a share of the ₹2,300 store cost, split across the orders that store delivered that night, as the cost sheet says. A night order averages −₹24.36 and a day order +₹94.88.
+
+> **Q: Why does a day order carry no store cost?**
+> A: The cost sheet only gives the incremental cost of keeping stores open at night. Day costs are fixed: they exist whether or not we run nights, so they don't belong in the night-versus-day decision.
+
+> **Q: What if a store had a night with zero orders?**
+> A: I built a table of every store-night first, so a zero-order night would still count its ₹2,300 in the totals. In this data the minimum was 10 orders, so nothing was lost, and a check confirms the cost charged to orders equals the cost paid.
+
+> **Q: Are night orders margin-positive?**
+> A: No. They're positive before the store cost (+₹45.87), but the store cost is ₹70 per order, because stores average 33 orders a night against a break-even of 50. Only Bengaluru and Mumbai come close, and only for customers paying the ₹25 fee.
+
+> **Q: How sensitive is your answer to your assumptions?**
+> A: If refunds count as full cash loss, night goes from −₹24 to −₹34. Spreading store cost differently changes which store looks worse but not the total. The conclusion holds either way.
+
+> **Q: So should the CFO shut nights down?**
+> A: Not yet. M2 shows nights lose money on their own. But if free delivery or night service makes customers order more during the day, that extra profit could cover it. I test that in the experiment readout before recommending anything.
+
+**Next (Day 3):** the experiment readout (M4). Were the groups balanced? Did free delivery raise conversion, frequency, AOV and margin? Is the effect real (significance), and does it fade (novelty)?
