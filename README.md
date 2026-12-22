@@ -15,6 +15,7 @@ Zippto launched midnight-to-4 AM delivery in 4 cities on 28 Sep 2026 and waived 
 pip install -r requirements.txt
 python src/download_data.py   # raw CSVs -> data/raw/
 python src/run_pipeline.py    # runs sql/*.sql in order -> data/clean/*.parquet + outputs/
+python src/charts_unit_economics.py   # report/figures/*.svg
 ```
 
 ## Repo layout
@@ -22,10 +23,14 @@ python src/run_pipeline.py    # runs sql/*.sql in order -> data/clean/*.parquet 
 | Path | What it is |
 |---|---|
 | `sql/01_clean.sql` | Data cleaning (M1): test orders, city names, UTC/IST, duplicates, refunds, plus integrity checks |
-| `src/run_pipeline.py` | Runs every SQL file in order, exports clean tables to `data/clean/`, writes the data-quality log |
-| `docs/DAILY_REPORT.md` | Day-by-day project journal: what was done, why, and how it was checked |
+| `sql/02_unit_economics.sql` | Unit economics (M2): margin per delivered order, store-night cost allocation, tables by hour band, city, group, week; break-even |
+| `src/download_data.py` | Downloads the raw dataset into `data/raw/` |
+| `src/run_pipeline.py` | Runs every SQL file in order, exports clean tables to `data/clean/`, writes the generated tables in `outputs/` |
+| `src/charts_unit_economics.py` | M2 charts → `report/figures/` |
+| `outputs/data_quality.md` | M1 table: issue, rows affected, fix, rows before and after (generated) |
+| `outputs/unit_economics.md` | All M2 tables (generated) |
 | `report/REPORT.md` | The submission report (exported to PDF at the end) |
-| `outputs/data_quality.md` | M1 table: issue, rows affected, fix, rows before and after |
+| `docs/DAILY_REPORT.md` | Day-by-day project journal: what was done, why, and how it was checked |
 | `AI_LOG.md` | M7: where AI helped, how it was checked, where it was wrong |
 
 ## Key definitions
@@ -36,6 +41,11 @@ python src/run_pipeline.py    # runs sql/*.sql in order -> data/clean/*.parquet 
 - **Weeks:** week 1 starts Mon 3 Aug 2026. Night launch and experiment start on Mon 28 Sep = week 9 (weeks 1-8 pre, 9-16 post).
 - **Refunds:** attached to the original order (`net_gmv = gmv - refund_amount`) and counted in the original order's hour, not at refund time.
 - **On time:** delivered orders where `delivered_minutes <= promised_minutes`.
+
+## Headline so far
+
+- **M1:** 340,249 raw rows → 325,642 real orders (details below).
+- **M2:** night orders lose **₹24.36** each after the ₹2,300 store-night cost (day orders earn **+₹94.88**); nights lost ₹7.15 lakh in 8 weeks. Break-even needs 50 orders per store-night; stores average 33.
 
 ## Data quality summary (M1)
 
