@@ -77,8 +77,12 @@ def main() -> None:
           "All per-order values in Rs. Post-launch = 28 Sep - 22 Nov 2026.", ""]
     for t in ECON_TABLES:
         df = con.execute(f"SELECT * FROM {t}").df()
+        # whole-number float columns (totals) -> integers, so markdown shows 2909277 not 2.90928e+06
+        for c in df.select_dtypes("float").columns:
+            if (df[c].dropna() % 1 == 0).all():
+                df[c] = df[c].round().astype("Int64")
         df.to_csv(econ_dir / f"{t}.csv", index=False)
-        md += [f"## {t}", "", df.to_markdown(index=False), ""]
+        md += [f"## {t}", "", df.to_markdown(index=False).replace(" nan ", "     "), ""]
     (OUT_DIR / "unit_economics.md").write_text("\n".join(md) + "\n")
 
 
