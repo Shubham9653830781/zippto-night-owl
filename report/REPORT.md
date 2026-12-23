@@ -160,7 +160,108 @@ Query: [`sql/02_unit_economics.sql`](../sql/02_unit_economics.sql) · all tables
 _Answer table: question · answer · query file._
 
 ## 6. M4 · Free-delivery experiment
-_Day 3._
+
+**Answer: free delivery makes existing night customers order more often, but it doesn't bring new ones, the effect fades to zero within 8 weeks, and it loses money.** Each extra night order it generated cost **₹168** in waived fees, and one night order earns about **₹59** before store cost. Per customer over the 8 weeks, total margin is **₹7.75 lower** in the free-delivery group (95% CI −₹13.93 to −₹1.57, p = 0.014).
+
+### Design
+- **Unit:** customer. All 42,000 customers were assigned on 28 Sep 2026, the night launch day: 21,098 to free delivery (₹0 night fee) and 20,902 to control (₹25 night fee). The day fee is ₹15 for both. The data shows the fees were applied exactly as designed.
+- **Analysis:** intention-to-treat. Every assigned customer counts, including those who never ordered, so neither group can "select" its better customers. This also measures what the business would get by offering free delivery to everyone.
+- **Periods:** weeks 1-8 (before) are used to check balance; weeks 9-16 (during) are used to measure effects.
+- **Tests:**
+  - Two-proportion z-test for conversion
+  - Welch t-test for per-customer means
+  - Delta method for AOV, because AOV is a ratio of sums and a customer's orders aren't independent
+  - Holm correction across the 4 primary metrics
+  - A regression adjusted for pre-period orders and city, as a robustness check
+
+### 1. Was the randomisation sound?
+
+| Check | Control | Free delivery | Std. diff | p |
+|---|---:|---:|---:|---:|
+| Customers (sample ratio, expected 50/50) | 20,902 | 21,098 | — | 0.339 |
+| Orders in weeks 1-8 | 3.414 | 3.408 | −0.002 | 0.826 |
+| GMV in weeks 1-8 (₹) | 1,972.91 | 1,961.78 | −0.006 | 0.534 |
+| Active weeks in weeks 1-8 | 2.563 | 2.562 | −0.001 | 0.937 |
+| City mix | | | — | 0.493 |
+| Tenure at assignment (days) | 256.6 | 253.6 | −0.026 | 0.009 |
+| Share who ordered in weeks 1-8 | 85.8% | 86.8% | 0.031 | 0.002 |
+
+There is no sample-ratio mismatch, and pre-period ordering, spend and city mix are balanced. Two small differences are statistically significant because the sample is large (tenure is 3 days shorter, and 1 point more customers had ordered before). Both are far below the usual 0.1 threshold for imbalance. **Adjusting for pre-period behaviour and city leaves every effect unchanged** (table below), so they don't explain the results.
+
+### 2. Effects (weeks 9-16, per customer)
+
+| Metric | Control | Free delivery | Difference (95% CI) | Lift | p (Holm) |
+|---|---:|---:|---:|---:|---:|
+| **Night conversion** (ordered at night at least once) | 21.2% | 21.5% | +0.4 pts (−0.4 to +1.1) | +1.7% | 0.75 |
+| **Night frequency** (night orders per customer) | 0.650 | 0.747 | **+0.097** (+0.067 to +0.126) | **+14.9%** | <0.0001 |
+| **Night AOV** (₹ per night order) | 474.54 | 475.54 | +0.99 (−4.21 to +6.19) | +0.2% | 0.75 |
+| **Night margin per customer** (₹, before fixed store cost) | 38.44 | 25.71 | **−12.73** (−14.35 to −11.12) | **−33.1%** | <0.0001 |
+| Any-order conversion (day or night) | 89.5% | 89.5% | 0.0 pts | 0.0% | 0.89 |
+| Night orders per night-active customer | 3.07 | 3.47 | +0.40 (+0.33 to +0.47) | +13.0% | <0.0001 |
+| Day orders per customer | 3.421 | 3.454 | +0.033 (−0.026 to +0.091) | +1.0% | 0.28 |
+| All orders per customer | 4.071 | 4.201 | +0.129 (+0.064 to +0.195) | +3.2% | 0.0001 |
+| **Total margin per customer** (₹, before fixed store cost) | 362.12 | 354.37 | **−7.75** (−13.93 to −1.57) | −2.1% | 0.014 |
+| Total margin per customer (₹, M2 allocation) | 316.41 | 301.97 | −14.45 (−20.58 to −8.31) | −4.6% | <0.0001 |
+| Night cancellations per customer | 0.027 | 0.033 | +0.006 (+0.003 to +0.010) | +24.2% | 0.0002 |
+
+![Experiment effects with 95% CIs](figures/m4_effects.svg)
+
+**Reading it:**
+- **Conversion:** no change. Free delivery didn't make more customers try nights, or order at all.
+- **Frequency:** up 15%, all from customers who already order at night (3.07 → 3.47 night orders each).
+- **AOV:** unchanged, so baskets didn't grow to make up for the waived fee.
+- **Margin:** down. Night margin per customer fell by a third, because a ₹25 fee is waived on *every* night order, not just the extra ones.
+- **Day orders:** the change is small and not significant. There's no evidence that free night delivery builds a day habit within 8 weeks.
+
+**Why margin uses "before fixed store cost".** The night store cost is fixed per store-night: stores are open for both groups, and extra orders don't add store cost. So the honest incremental comparison excludes it. The M2 allocation, which spreads store cost per order, gives a larger loss (−₹14.45) and is shown for consistency.
+
+### 3. What free delivery bought (per 1,000 customers, 8 weeks)
+
+| | Value |
+|---|---:|
+| Extra night orders | +96.6 |
+| Extra day orders (not significant) | +32.6 |
+| Night fees given up | ₹16,253 |
+| **Fee given up per extra night order** | **₹168** |
+| Margin of one night order before store cost (control) | ₹59.13 |
+| Net change in margin | **−₹7,753** |
+| Scaled to the 21,098 free-delivery customers | **−₹1.64 lakh** |
+
+The fee is waived on all ~650 night orders that would have happened anyway, to win ~97 extra. Paying ₹168 for an order worth ₹59 doesn't pay back.
+
+### 4. Novelty: does the effect last?
+
+| Week | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Control, night orders / 100 customers | 7.94 | 7.89 | 8.51 | 7.90 | 8.01 | 8.15 | 8.19 | 8.43 |
+| Free delivery | 10.84 | 10.03 | 9.54 | 9.04 | 8.83 | 9.17 | 8.80 | 8.42 |
+| **Lift** | **+37%** | +27% | +12% | +14% | +10% | +13% | +7% | **0%** |
+| p | <0.0001 | <0.0001 | 0.002 | 0.0004 | 0.011 | 0.002 | 0.062 | 0.994 |
+
+![Weekly night orders by group](figures/m4_novelty.svg)
+
+**There is a clear novelty effect.** The lift is +22% in weeks 9-12 and +7% in weeks 13-16, and it is no longer significant in weeks 15-16. Week 16 shows no effect at all. A treated × week interaction (customer-clustered SEs) confirms the effect shrinks every week: −0.0034 night orders per customer per week (95% CI −0.0043 to −0.0025, p < 0.0001). **The 8-week average (+15%) overstates the long-run lift, which looks close to zero.** The control group's night demand is stable or slowly rising, so nights do have a steady base of fee-paying customers.
+
+### 5. Robustness
+- **Pre-period adjustment:** a regression with pre-period orders and city as covariates gives the same effects:
+  - night orders +0.097 (unchanged)
+  - all orders +0.133
+  - total margin −₹7.37 (p = 0.005)
+- **By city:** night frequency rises in all 4 cities (+10% to +22%). The margin difference is negative or not significant everywhere (Bengaluru +₹1.35, CI −₹9.08 to +₹11.78), and worst in Hyderabad (−₹23.34, p = 0.002). Free delivery doesn't significantly improve margin in any city.
+- **Interference between groups:** both groups share stores and riders. Night on-time is the same in both (80.3% control vs 80.4% free delivery), and day on-time didn't change after launch (66.5% → 66.6%). The extra orders didn't strain capacity.
+- **Independent check:** recomputing night orders per customer, conversion and weekly figures directly from the cleaned orders in pandas gives the same values.
+
+### 6. Could this result be wrong?
+1. **The 8-week window is short.** Habits could form later. But the trend points the other way: the lift *falls* every week.
+2. **A day "habit" might be hidden by noise.** The day-orders effect is +0.033 (not significant). Even at the top of its 95% CI (+0.091 day orders × ₹94.88 margin = **₹8.63**), it's smaller than the ₹12.73 night margin lost per customer, so **even the best case doesn't pay back**.
+3. **Small balance differences** (tenure, prior-activity share). The regression adjustment changes nothing.
+4. **Multiple testing.** Holm correction was applied, and frequency and margin remain highly significant.
+5. **Cost assumptions.** The result rests on the ₹25 fee and the cost sheet. A cheaper night fee (say ₹10) wasn't tested, so its effect is unknown.
+6. **Intention-to-treat dilutes per-user effects.** That's deliberate: it's the effect of the *policy* of offering free delivery.
+
+**Conclusion for the decision:** keep charging the ₹25 night fee. Free delivery's lift is temporary, it doesn't recruit new night customers, and it lowers margin per customer.
+
+Code: [`sql/03_experiment.sql`](../sql/03_experiment.sql) (customer tables) · [`src/experiment.py`](../src/experiment.py) (tests, CIs, charts) · all tables: [`outputs/experiment.md`](../outputs/experiment.md)
 
 ## 7. M5 · Dashboard
 _Day 4._
