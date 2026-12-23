@@ -15,7 +15,8 @@ Zippto launched midnight-to-4 AM delivery in 4 cities on 28 Sep 2026 and waived 
 pip install -r requirements.txt
 python src/download_data.py   # raw CSVs -> data/raw/
 python src/run_pipeline.py    # runs sql/*.sql in order -> data/clean/*.parquet + outputs/
-python src/charts_unit_economics.py   # report/figures/*.svg
+python src/charts_unit_economics.py   # M2 charts -> report/figures/
+python src/experiment.py              # M4 tests, CIs, charts -> outputs/experiment.md
 ```
 
 ## Repo layout
@@ -24,11 +25,14 @@ python src/charts_unit_economics.py   # report/figures/*.svg
 |---|---|
 | `sql/01_clean.sql` | Data cleaning (M1): test orders, city names, UTC/IST, duplicates, refunds, plus integrity checks |
 | `sql/02_unit_economics.sql` | Unit economics (M2): margin per delivered order, store-night cost allocation, tables by hour band, city, group, week; break-even |
+| `sql/03_experiment.sql` | Experiment (M4): one row per customer (pre and post behaviour) and per customer-week |
 | `src/download_data.py` | Downloads the raw dataset into `data/raw/` |
 | `src/run_pipeline.py` | Runs every SQL file in order, exports clean tables to `data/clean/`, writes the generated tables in `outputs/` |
 | `src/charts_unit_economics.py` | M2 charts → `report/figures/` |
 | `outputs/data_quality.md` | M1 table: issue, rows affected, fix, rows before and after (generated) |
+| `src/experiment.py` | M4 statistics: randomisation checks, z / Welch / delta-method tests, Holm, novelty, by city, charts |
 | `outputs/unit_economics.md` | All M2 tables (generated) |
+| `outputs/experiment.md` | All M4 tables (generated) |
 | `report/REPORT.md` | The submission report (exported to PDF at the end) |
 | `docs/DAILY_REPORT.md` | Day-by-day project journal: what was done, why, and how it was checked |
 | `AI_LOG.md` | M7: where AI helped, how it was checked, where it was wrong |
@@ -46,6 +50,7 @@ python src/charts_unit_economics.py   # report/figures/*.svg
 
 - **M1:** 340,249 raw rows → 325,642 real orders (details below).
 - **M2:** night orders lose **₹24.36** each after the ₹2,300 store-night cost (day orders earn **+₹94.88**); nights lost ₹7.15 lakh in 8 weeks. Break-even needs 50 orders per store-night; stores average 33.
+- **M4:** free delivery lifts night orders per customer **+15%** but not conversion or AOV; the lift fades from +37% (week 9) to 0% (week 16); total margin per customer falls **₹7.75** (95% CI −13.93 to −1.57). Each extra order costs ₹168 in waived fees to earn ₹59.
 
 ## Data quality summary (M1)
 
