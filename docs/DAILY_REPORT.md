@@ -49,7 +49,7 @@ Read this from top to bottom and you can explain the whole project.
 | M1 Data quality | ✅ Done (Day 1) |
 | M2 Unit economics | ✅ Done (Day 2) |
 | M3 12 questions | ⏳ waiting for the questions |
-| M4 Experiment | ⏳ Day 3 |
+| M4 Experiment | ✅ Done (Day 3) |
 | M5 Dashboard | ⏳ Day 4 |
 | M6 CFO memo | ⏳ Day 5 |
 | M7 AI log | 🔄 updated daily in `AI_LOG.md` |
@@ -72,6 +72,16 @@ Read this from top to bottom and you can explain the whole project.
 | **Allocation** | Splitting a shared cost across orders. Here: ₹2,300 ÷ the orders that store delivered that night. |
 | **Break-even** | The volume at which profit is exactly 0. Here: orders per store-night = ₹2,300 ÷ profit per order before store cost. |
 | **Sensitivity check** | Re-running the numbers with a different reasonable assumption to see if the conclusion changes |
+| **Intention-to-treat (ITT)** | Compare everyone assigned to each group, including customers who never ordered. Stops a group from "choosing" its best customers. |
+| **Conversion** | Share of customers who did something at least once. Here: placed at least one night order. |
+| **Frequency** | Orders per customer |
+| **p-value** | How surprising the difference would be if free delivery had no effect at all. Below 0.05 = "statistically significant". |
+| **95% confidence interval (CI)** | The range the true effect very likely lies in. If it doesn't include 0, the effect is significant. |
+| **Sample ratio mismatch (SRM)** | When the group sizes are further from 50/50 than chance allows, a sign that assignment went wrong |
+| **Standardised mean difference (SMD)** | A difference divided by the spread. Below 0.1 = groups are balanced. |
+| **Holm correction** | Makes p-values stricter when you test several metrics, so one doesn't look significant just by luck |
+| **Novelty effect** | People react to something new, then go back to normal. Here: the lift shrinks week by week. |
+| **Delta method** | A formula for the uncertainty of a ratio such as AOV (GMV ÷ orders) when one customer has many orders |
 
 ---
 
@@ -322,3 +332,106 @@ Growth's argument is that nights build a **habit**: night customers might order 
 > A: Not yet. M2 shows nights lose money on their own. But if free delivery or night service makes customers order more during the day, that extra profit could cover it. I test that in the experiment readout before recommending anything.
 
 **Next (Day 3):** the experiment readout (M4). Were the groups balanced? Did free delivery raise conversion, frequency, AOV and margin? Is the effect real (significance), and does it fade (novelty)?
+
+---
+
+### Day 3 · Wed 23 Dec: Experiment readout (M4)
+
+**Goal:** half the customers got free night delivery (₹0 instead of ₹25). Did it work? This is the Growth team's argument tested properly: did it bring in more customers, more orders, bigger baskets, more profit, and does the effect last?
+
+**Files created today:**
+| File | What it does |
+|---|---|
+| `sql/03_experiment.sql` | Builds one row per customer (42,000) with their orders before and during the experiment, and one row per customer per week |
+| `src/experiment.py` | All the statistics: balance checks, tests, confidence intervals, novelty check, by city, money impact, 2 charts |
+| `outputs/experiment.md` | Every experiment table (generated) |
+| `report/REPORT.md` (section 6) | The M4 write-up for the judges |
+
+#### The answer in one line
+**Free delivery makes existing night customers order more often (+15%), but brings no new customers, the effect fades to 0% by week 16, and it loses ₹7.75 per customer.** Each extra order cost ₹168 in waived fees and earns only ₹59.
+
+#### How the experiment works (simple version)
+- On 28 Sep, all 42,000 customers were split at random: **21,098 free delivery**, **20,902 control** (pay ₹25 at night).
+- Because the split was random, the groups are the same in every way except the fee. So **any difference afterwards is caused by the fee**.
+- We compare the two groups over weeks 9-16 (the 8 weeks of the experiment).
+- **Intention-to-treat:** we count *every* customer, even those who never ordered. If we only compared customers who ordered at night, free delivery could look better just because it attracts different people.
+
+#### Step 1: was the split really random? (randomisation check)
+- **Group sizes:** 50.2% vs 49.8%. Chi-square test p = 0.34, so no problem (no "sample ratio mismatch").
+- **Behaviour before the experiment (weeks 1-8):** same orders per customer (3.41 vs 3.41), same spend (₹1,973 vs ₹1,962), same city mix. **Balanced.**
+- **Two tiny differences:** free-delivery customers joined 3 days later on average, and 1 percentage point more of them had ordered before. These are "significant" only because 42,000 customers is a huge sample. Their size (SMD 0.03) is far below the 0.1 limit.
+- **What we did about it:** re-ran the main results with a regression that adjusts for past orders and city. Nothing changed. **So the randomisation is sound.**
+
+#### Step 2: the effects
+| What we measured | Control | Free delivery | Change | Real? |
+|---|---:|---:|---:|---|
+| Conversion: % who ordered at night | 21.2% | 21.5% | +0.4 pts | ❌ No (p = 0.75) |
+| Frequency: night orders per customer | 0.650 | 0.747 | **+15%** | ✅ Yes (p < 0.0001) |
+| AOV: ₹ per night order | 474.54 | 475.54 | +0.2% | ❌ No (p = 0.75) |
+| Night margin per customer | ₹38.44 | ₹25.71 | **−₹12.73** | ✅ Yes, worse |
+| Day orders per customer | 3.42 | 3.45 | +1% | ❌ No (p = 0.28) |
+| **Total margin per customer** | ₹362.12 | ₹354.37 | **−₹7.75** | ✅ Yes, worse (p = 0.014) |
+
+**In plain words:**
+1. **No new customers.** The share who tried night delivery didn't change. Free delivery didn't recruit anyone.
+2. **Existing night customers ordered more.** People who already ordered at night placed 3.47 orders instead of 3.07.
+3. **Baskets didn't grow.** Same AOV, so nothing made up for the waived fee.
+4. **Profit fell.** The ₹25 is given away on *every* night order, including the ~650 per 1,000 customers that would have happened anyway, to win only ~97 extra orders.
+5. **No day habit.** Day orders didn't change significantly. The Growth team's "habit" argument isn't supported in this data.
+
+#### Step 3: the money (per 1,000 customers, 8 weeks)
+- Extra night orders: **+97**
+- Fees given away: **₹16,253**
+- So each extra order cost **₹16,253 ÷ 97 = ₹168**
+- One night order earns **₹59** before store cost
+- **Net result: −₹7,753 per 1,000 customers**, or −₹1.64 lakh across all free-delivery customers
+
+**Why "before store cost" here:** stores are open at night for *both* groups, so the ₹2,300 is paid either way. An extra order doesn't add store cost. To judge the experiment fairly, we compare the money that actually changes. (With the M2 allocation the loss looks even bigger: −₹14.45.)
+
+#### Step 4: novelty, i.e. does the effect last?
+| Week | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Lift | **+37%** | +27% | +12% | +14% | +10% | +13% | +7% | **0%** |
+
+- **Huge at launch, gone by week 16.** It isn't even significant in weeks 15 and 16.
+- A regression of the effect on week number (treated × week) confirms the effect gets smaller every week (p < 0.0001).
+- **So the 8-week average of +15% overstates it.** Long-term, free delivery probably adds almost nothing.
+- Meanwhile the control group (paying ₹25) is stable or slowly growing. Nights have a loyal base of customers who pay the fee.
+
+#### Step 5: checks that the result is right
+1. **Robustness:** a regression adjusted for past orders and city gives the same effects.
+2. **By city:** frequency goes up in every city, and margin goes down or doesn't change in every city. It's worst in Hyderabad (−₹23 per customer).
+3. **No capacity problem:** on-time is the same in both groups (80.3% vs 80.4%). The extra orders didn't slow riders down for anyone.
+4. **Independent rebuild:** night orders per customer, conversion and the weekly numbers recomputed straight from the order table in pandas are identical.
+5. **6 reconciliation checks in the SQL, all 0:** every customer is counted once, and order and margin totals match M2.
+
+#### Could the result be wrong? (they WILL ask this)
+1. **8 weeks is short.** Maybe a habit forms later. But the lift is *falling* every week, not growing.
+2. **Maybe a small day habit is hidden by noise.** Even the best case (top of the CI: +0.091 day orders × ₹94.88) is ₹8.63 per customer, less than the ₹12.73 lost at night. **Even the best case doesn't pay back.**
+3. **Tiny balance differences.** The adjusted regression changes nothing.
+4. **Many metrics tested.** Holm correction was applied, and the key results stay significant.
+5. **Only one price was tested.** We know ₹0 vs ₹25. We don't know what ₹10 would do.
+
+#### Walkthrough practice: questions and answers
+> **Q: How did you check the randomisation?**
+> A: Three ways. The group sizes are 50.2/49.8, with chi-square p = 0.34, so there's no sample-ratio mismatch. Before the experiment both groups had the same orders, spend, active weeks and city mix. Two small differences, tenure and prior-activity share, are significant only because the sample is big. Their standardised differences are 0.03, far below 0.1, and adjusting for them in a regression doesn't change any effect.
+
+> **Q: What was the effect on conversion, frequency, AOV and margin?**
+> A: Conversion: no change (+0.4 points, not significant). Frequency: +15% night orders per customer, all from existing night users. AOV: no change. Margin: night margin per customer down ₹12.73, total margin down ₹7.75 (95% CI −₹13.93 to −₹1.57, p = 0.014).
+
+> **Q: Why use margin before store cost for the experiment?**
+> A: The night store cost is fixed. Stores are open for both groups, so an extra order doesn't add store cost. The fair comparison is the money that actually changes: fees, goods margin, rider and packaging. The M2 allocation shows a bigger loss, so my number is the conservative one.
+
+> **Q: Is there a novelty effect?**
+> A: Yes, a strong one. The lift is +37% in launch week and 0% by week 16, and it's not significant in the last two weeks. A treated × week interaction with customer-clustered standard errors shows it shrinks every week, p < 0.0001.
+
+> **Q: Could the experiment result be wrong?**
+> A: The main risks are a short window, a hidden day habit, small balance differences, and multiple testing. The trend is downward, so a longer window would likely look worse. Even the most optimistic day effect, the top of its CI at ₹8.63 per customer, doesn't cover the ₹12.73 night loss. The adjusted regression and Holm correction don't change the conclusion. What I can't rule out is a different price: only ₹0 vs ₹25 was tested.
+
+> **Q: Why intention-to-treat?**
+> A: Comparing only customers who ordered would let each group pick its best customers, which is biased. ITT compares everyone assigned, which is exactly the effect of the policy "offer free delivery".
+
+> **Q: What do you recommend?**
+> A: Stop free night delivery and keep the ₹25 fee. Its lift is temporary, it recruits nobody new, and every extra order costs ₹168 to earn ₹59.
+
+**Next (Day 4):** the live dashboard (M5) and, as soon as they arrive, the 12 business questions (M3).
