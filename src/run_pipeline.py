@@ -19,7 +19,7 @@ OUT_DIR = ROOT / "outputs"
 DB_PATH = ROOT / "data" / "zippto.duckdb"
 
 EXPORT_TABLES = ["orders_clean", "refunds", "customers", "stores", "riders", "experiment", "rider_cost",
-                 "order_economics", "store_nights"]
+                 "order_economics", "store_nights", "exp_customers", "exp_customer_weeks"]
 
 # Summary tables written to outputs/ as CSV + one markdown file (M2), so the report,
 # the dashboard and the repo all show the same numbers.
