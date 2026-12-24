@@ -157,7 +157,29 @@ Night orders are **more often on time** (80.3% against 66.6% by day), probably b
 Query: [`sql/02_unit_economics.sql`](../sql/02_unit_economics.sql) · all tables: [`outputs/unit_economics.md`](../outputs/unit_economics.md) · charts: [`src/charts_unit_economics.py`](../src/charts_unit_economics.py)
 
 ## 5. M3 · The 12 business questions
-_Answer table: question · answer · query file._
+
+Definitions from the brief:
+- **Night** = orders placed 00:00-04:00 IST
+- **Since launch** = on or after 28 Sep 2026 00:00 IST
+- Delivered orders after cleaning
+- Refunds counted with their original order
+
+Each answer has its own query in [`sql/04_questions.sql`](../sql/04_questions.sql), and the generated table is [`outputs/answers.md`](../outputs/answers.md). Every answer was re-computed independently in pandas and matches.
+
+| # | Question | Answer | Notes |
+|---:|---|---|---|
+| 1 | Delivered orders after cleaning (all 16 weeks) | **316,981** | 340,249 raw rows → 325,642 real orders, of which 8,661 cancelled |
+| 2 | Net GMV (GMV − refunds) by city since launch, ranked | **1. Bengaluru ₹3,21,23,771.74 · 2. Mumbai ₹2,91,64,027.49 · 3. Gurugram ₹1,70,17,372.66 · 4. Hyderabad ₹1,68,15,852.52** | Delivered orders since launch |
+| 3 | Share of orders since launch that are night orders | **16.89%** | 29,343 of 173,726 delivered orders (17.12% if cancelled orders are counted) |
+| 4 | AOV, night vs day, since launch | **Night ₹475.08 · Day ₹575.30** | GMV before refunds and discounts |
+| 5 | On-time %, night vs day, since launch | **Night 80.31% · Day 66.58%** | Delivered within the promised minutes |
+| 6 | Contribution margin per order, night vs day, since launch | **Night −₹24.36 · Day +₹94.88** | Includes every one of the 896 store-nights (₹20,60,800), with zero-order nights counted |
+| 7 | City with the most negative CM per night order | **Hyderabad (−₹54.67)** | Then Gurugram −₹53.49, Mumbai −₹12.34, Bengaluru −₹4.69 |
+| 8 | Night repeat rate since launch | **85.72%** | 7,687 of 8,968 night customers placed 2+ night orders |
+| 9 | Refund rate (refunded GMV / GMV), night vs day, since launch | **Night 2.72% · Day 1.81%** | Refunds counted in the hour of the original order (refund rows are logged 6 h later) |
+| 10 | Duplicate order rows removed | **3,685** | 1,127 exact + 1,015 differing only in city spelling + 1,543 cross-system (UTC vs IST). 3,702 if duplicated test rows are also counted |
+| 11 | Raw rows with UTC timestamps | **102,224** | All `legacy_pos` rows; 101,970 remain after removing test orders |
+| 12 | Night orders per assigned user since launch, and % lift | **Free delivery 0.7467 · Control 0.6501 · lift +14.85%** | All 42,000 assigned users, zeros included; 95% CI +0.067 to +0.126 orders per user (section 6) |
 
 ## 6. M4 · Free-delivery experiment
 
@@ -264,7 +286,26 @@ The fee is waived on all ~650 night orders that would have happened anyway, to w
 Code: [`sql/03_experiment.sql`](../sql/03_experiment.sql) (customer tables) · [`src/experiment.py`](../src/experiment.py) (tests, CIs, charts) · all tables: [`outputs/experiment.md`](../outputs/experiment.md)
 
 ## 7. M5 · Dashboard
-_Day 4._
+**Live link (public, no login): [https://zippto-night-owl-sm9653.streamlit.app](https://zippto-night-owl-sm9653.streamlit.app)** · code: [`app/dashboard.py`](../app/dashboard.py)
+
+Built in Streamlit. On first start the live app downloads the official dataset and runs the same pipeline as this report (`src/run_pipeline.py`), so its numbers come from the same SQL.
+
+| The brief asks for | On the dashboard |
+|---|---|
+| Night vs day trend | **Overview:** weekly line, night vs day, with the launch week marked; switch the metric with one click |
+| Filters: city, hour band, week, experiment group | **Sidebar.** Every KPI, chart and table follows them |
+| Drill-down | **Drill-down:** city → store → day |
+| KPIs: orders, GMV, AOV, margin per order, repeat rate, on-time % | KPI row at the top |
+| Why nights lose money | **Night economics:** waterfall from net revenue to margin per order, and orders per store-night vs break-even |
+| Experiment | **Experiment:** per-group conversion, frequency and margin, and the weekly novelty line |
+| Definitions | **Definitions** tab |
+
+**Check against this report:** the sidebar button *Night orders after launch* shows 29,343 orders, AOV ₹475.08, margin −₹24.36 per order, on-time 80.3%, 32.7 orders per store-night vs a 50.1 break-even. These are the figures in sections 4 and 5. The repeat-rate KPI is computed within the current filter, so in that view it equals Q8 (85.7%).
+
+Tested before publishing:
+- an automated app test (no errors, KPIs equal the report),
+- a cold start from an empty folder,
+- a review of every tab.
 
 ## 8. M7 · AI judgment
 See [`AI_LOG.md`](../AI_LOG.md); summarised here at the end.
