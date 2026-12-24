@@ -35,6 +35,7 @@ GROUP_LABELS = {"control": "Control (Rs 25 night fee)", "free_delivery": "Free d
 BAND_ORDER = ["1 Night (00-04)", "2 Morning (06-12)", "3 Afternoon (12-17)", "4 Evening (17-22)", "5 Late (22-24)"]
 NIGHT_COLOR, DAY_COLOR = "#f47230", "#257de0"
 CITIES = ["Bengaluru", "Mumbai", "Gurugram", "Hyderabad"]
+SURFACE = "#0e1117"  # dark page background (.streamlit/config.toml); marker rings and tooltips use it
 
 
 # ------------------------------------------------------------------ data
@@ -118,11 +119,11 @@ TABLE_FORMAT = {"Orders": "{:,.0f}", "GMV (Rs)": "{:,.0f}", "AOV (Rs)": "{:,.2f}
 
 
 def style_fig(fig, height=360):
-    fig.update_layout(height=height, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="white",
-                      legend=dict(orientation="h", y=1.08, x=0, title=None), hoverlabel=dict(bgcolor="white"),
-                      font=dict(family="sans-serif", size=13))
-    fig.update_xaxes(showgrid=False, linecolor="#d0d0d0")
-    fig.update_yaxes(gridcolor="#ececec", zerolinecolor="#999999")
+    fig.update_layout(height=height, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
+                      legend=dict(orientation="h", y=1.08, x=0, title=None), hoverlabel=dict(bgcolor=SURFACE, font_color="#fafafa"),
+                      font=dict(family="sans-serif", size=13, color="#e6e6e6"))
+    fig.update_xaxes(showgrid=False, linecolor="#4a4e57")
+    fig.update_yaxes(gridcolor="#2c2f36", zerolinecolor="#6b7080")
     return fig
 
 
@@ -191,10 +192,10 @@ with tab_over:
                   color_discrete_map={"Night (00-04)": NIGHT_COLOR, "Day (06-24)": DAY_COLOR},
                   title=f"{metric} by week, night vs day")
     if weeks[0] <= 8 < weeks[1]:
-        fig.add_vline(x=8.5, line_dash="dot", line_color="#999999")
+        fig.add_vline(x=8.5, line_dash="dot", line_color="#8a8f98")
         fig.add_annotation(x=8.5, y=1, yref="paper", text=" night launch", showarrow=False, xanchor="left",
-                           font=dict(color="#666666"))
-    fig.update_traces(line_width=2, marker_size=8, marker_line=dict(color="white", width=2))
+                           font=dict(color="#a8adb5"))
+    fig.update_traces(line_width=2, marker_size=8, marker_line=dict(color=SURFACE, width=2))
     fig.update_xaxes(title="Week", dtick=1, range=[weeks[0] - 0.5, weeks[1] + 0.5])
     left.plotly_chart(style_fig(fig), width="stretch")
 
@@ -252,8 +253,8 @@ with tab_econ:
             text=[f"{r.net_revenue:.0f}"] + [f"{-v:.0f}" if abs(v) >= 0.5 else "" for v in (r.rider, r.packaging, r.store)]
                  + [f"{r.cm:+.1f}"],
             textposition="outside",
-            increasing=dict(marker_color="#257de0"), decreasing=dict(marker_color="#b8b8b8"),
-            totals=dict(marker_color="#f47230" if r.cm < 0 else "#257de0"), connector=dict(line=dict(color="#d0d0d0"))))
+            increasing=dict(marker_color="#257de0"), decreasing=dict(marker_color="#6b7080"),
+            totals=dict(marker_color="#f47230" if r.cm < 0 else "#257de0"), connector=dict(line=dict(color="#4a4e57"))))
         fig.update_layout(title=f"{period}: {signed(r.cm)} per order ({r.orders:,.0f} orders)", showlegend=False)
         col.plotly_chart(style_fig(fig, 380), width="stretch")
     night = f[f.is_night]
@@ -292,7 +293,7 @@ with tab_exp:
         fig = px.line(wk_g, x="week_num", y="Night orders per 100 customers", color="Group", markers=True,
                       color_discrete_map={GROUP_LABELS[k]: v for k, v in GROUP_COLORS.items()},
                       title="Novelty check: the free-delivery lift shrinks week by week")
-        fig.update_traces(line_width=2, marker_size=8, marker_line=dict(color="white", width=2))
+        fig.update_traces(line_width=2, marker_size=8, marker_line=dict(color=SURFACE, width=2))
         fig.update_xaxes(title="Week", dtick=1)
         st.plotly_chart(style_fig(fig), width="stretch")
     else:
