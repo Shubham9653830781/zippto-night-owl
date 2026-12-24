@@ -18,6 +18,13 @@ Where AI helped, how I checked it, and where it was wrong. Updated every day.
 | 23 Dec | Which margin to judge the experiment on | Used margin *before* the fixed night store cost as the primary metric, M2 allocated margin as secondary | Stores are open for both groups, so the store cost doesn't change with the fee; the allocated version mixes the groups' orders on the same store-night | Correct; the allocated loss (−₹14.45) is bigger, so the headline (−₹7.75) is the conservative number |
 | 23 Dec | Novelty chart | First draft put both line labels at week 16, where the lines meet, so they overlapped; the title printed "−0%" | Looked at the rendered chart | **Wrong.** Switched to a legend, and the title now says "about 0%" |
 | 23 Dec | Experiment numbers | Wrote the readout | Recomputed night orders per customer, conversion, the Welch p-value and the week-9 and week-16 figures directly from the cleaned orders in pandas: identical | Verified |
+| 24 Dec | 12 questions | Wrote one SQL query per question, reusing the cleaned and margin tables | Re-computed all 12 answers independently in pandas: identical | Verified |
+| 24 Dec | Question wording | Flagged that Q3 (night share) and Q10 (duplicates) each have two fair readings | Computed both readings (16.89% vs 17.12%; 3,685 vs 3,702) | Correct. I chose delivered orders and post-test-removal counts and state the other reading next to each answer |
+| 24 Dec | SQL formatting | Wrote `22%%` in a DuckDB `format()` string to print a percent sign | Read the generated answer table: it showed "22%%" | **Wrong.** DuckDB's `format()` uses `{}` placeholders, so `%` needs no escaping. Fixed |
+| 24 Dec | Dataset link | The download script still pointed at the organizers' old GitHub release, now 404 | Found the v1.1 link on the portal; compared every file's CRC and size against v1 | Data identical. Script now tries v1.1 first, then the old link |
+| 24 Dec | Dashboard | First run crashed: DuckDB writes packaging cost as DECIMAL, which pandas can't mix with floats | Read the error trace | **Wrong at first.** Added a `to_float()` step on load |
+| 24 Dec | Dashboard visuals | Waterfall coloured the cost bars inconsistently and printed "−0" for zero day store cost; the margin showed as "₹-24.36" | Looked at screenshots of every tab | **Wrong at first.** Fixed bar measures, hid zero labels, wrote a proper signed-rupee format |
+| 24 Dec | Dashboard numbers | Built the KPIs | Automated app test: KPIs match the report exactly (316,981 orders; night after launch −₹24.36, AOV ₹475.08, on-time 80.3%). Cold start from an empty folder works | Verified |
 
 ## Where I chose not to rely on AI
 - _(fill in as you go: e.g. the final business decision in the CFO memo)_
