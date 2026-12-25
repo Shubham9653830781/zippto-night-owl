@@ -1,7 +1,7 @@
 # Zippto Night Owl: are late-night orders making or losing money?
 
 **Author:** Shubham Meena · India AI Open, Round 2 · Data Analyst (Gen AI), Build
-**Repo:** https://github.com/Shubham9653830781/zippto-night-owl · **Dashboard:** _link to come_
+**Repo:** https://github.com/Shubham9653830781/zippto-night-owl · **Dashboard:** https://zippto-night-owl-sm9653.streamlit.app
 
 > Working draft. Sections are filled in as each part of the analysis is completed; the final version is exported to PDF.
 
@@ -20,7 +20,27 @@
 ---
 
 ## 1. CFO memo
-_To be written after M2 and M4._
+
+**To:** CFO, Zippto · **From:** Shubham Meena, Data Analyst · **Re:** Night service (00:00-04:00) after 8 weeks · **Date:** 25 Dec 2026
+
+**Bottom line.** Night orders lose money: **−₹24.36 per order, −₹7.15 lakh over the first 8 weeks**, while day orders earn +₹94.88. Free night delivery makes it worse. Night can still pay for itself, but only with the fee back and fewer night stores.
+
+**Why nights lose money.** Each night order earns ₹45.87 before store cost. The fixed ₹2,300 per store-night then costs ₹70.23 per order, because a store gets only **32.7 orders a night against 50.1 needed to break even**. Gurugram and Hyderabad are the worst at about 21 orders per store-night. Bengaluru already clears break-even when customers pay the fee. Night deliveries are faster than day ones (80% vs 67% on time) and customers come back (86% repeat), so the problem is cost per order, not demand or service.
+
+**The free-delivery test (42,000 customers, randomised).** Free delivery raised night orders by 14.85% per customer. Margin still fell by **₹7.75 per customer** (95% CI −₹13.93 to −₹1.57), counting any small rise in day orders. Each extra order cost ₹168 in waived fees and earned only ₹59. The lift faded week by week from +37% to about 0% by week 16. Night users don't order more by day either.
+
+**Outlook.** If nothing changes, night orders level off at about 3,540 a week. That is −₹93,000 a week, or **−₹3.7 lakh over the next 4 weeks**. Break-even would need about 5,540 orders a week.
+
+**Recommendations**
+1. **End free night delivery now and charge the ₹25 fee to everyone.** Saves about ₹1.5 lakh per 4 weeks compared with today. Low risk: the extra orders it bought have already faded away.
+2. **Run a 4-week pilot with fewer night stores in Gurugram and Hyderabad (4 → 2 per city), and later Mumbai.** With the fee and 2 stores per city, night would earn about **+₹4.2 lakh per 8 weeks**, if 90% of orders are kept. Set a go/no-go rule: at least 39 orders per store-night and on-time of at least 75%. Compare against cities still on 4 stores.
+3. **Keep Bengaluru's night stores as they are.** With the fee they make money (42.6 orders a night against 39.1 needed).
+
+**Risks and what could make this wrong**
+- The store-consolidation saving assumes 90% of orders are kept at the same rider cost. Longer trips could raise rider cost, which is why it starts as a pilot.
+- This is only 8 weeks of data. Store and rider costs are the brief's planning figures, not actual costs.
+- Refunds run higher at night (2.72% vs 1.81% of GMV) and should be watched.
+- Fallback if the pilot misses its gate: close night service in Gurugram and Hyderabad and keep Bengaluru and Mumbai. With the fee, that is roughly break-even (+₹16,000 over 8 weeks).
 
 ---
 
@@ -308,14 +328,89 @@ Tested before publishing:
 - a review of every tab.
 
 ## 8. M7 · AI judgment
-See [`AI_LOG.md`](../AI_LOG.md); summarised here at the end.
+I used AI tools to help write SQL and Python, draft text and suggest checks. Every result in this report was checked by an independent method before I relied on it. The day-by-day record is in [`AI_LOG.md`](../AI_LOG.md).
+
+**How I checked AI output**
+1. **Rebuilt it a second way.** The cleaning and all 12 answers were rebuilt separately in pandas and match the DuckDB results exactly.
+2. **Built-in integrity checks.** 14 cleaning checks, plus margin and experiment checks (for example, store cost charged to orders equals store cost paid), must all equal 0, or the pipeline fails.
+3. **Tested against data the model had not seen.** The forecast models were compared on the last 28 nights before choosing one.
+4. **Looked at every chart and dashboard tab.** Wrong titles, overlapping labels and a "−0" label were caught this way.
+
+**Where the AI was wrong, and what it would have cost**
+
+| Mistake | How it was caught | What it would have done to the result |
+|---|---|---|
+| Removing duplicates by whole row (`drop_duplicates()`) | Grouping by `order_id` showed 3,685 extra rows, not 1,127 | 2,558 duplicates kept, so GMV and night counts too high |
+| City mapping missed values with trailing spaces | The "unknown city" check was not 0 | 20,615 orders with no city |
+| Share of profitable store-nights estimated from an average | Recomputed store-night by store-night | 7.6% reported instead of the correct 11.3% |
+| A chart title stated something false | Read the chart against its data | A misleading message to the CFO |
+| A variable name clashed with the statistics library (`C`) | The regression crashed; then a text replace broke a label | Wrong or missing experiment results |
+| `%%` in DuckDB format strings | Read the generated table | "22%%" in the answers |
+| Decimal number type crashed the dashboard | Error on first run | Dashboard down |
+| Policy scenarios scaled by the wrong share (bonus) | "Everyone pays the fee" came out with *more* orders than free delivery, which can't be right | The fee vs free gap overstated by about ₹1 lakh (₹4.05 L instead of ₹3.02 L) |
+
+**My own calls** (decisions that needed business judgement, not code)
+- Counting delivered orders as "orders" (Q3: 16.89%, or 17.12% with cancelled orders), and showing both readings.
+- Counting duplicates after removing test orders (3,685, or 3,702 before).
+- Reading the experiment on all 42,000 assigned customers, not only those who ordered. Counting only those who ordered would have hidden the cost.
+- Recommending a pilot rather than store closures, because the consolidation saving rests on an untested assumption.
+
+---
 
 ## 9. Bonus analyses
-_Day 5._
+Code: [`src/bonus.py`](../src/bonus.py) · all tables: [`outputs/bonus.md`](../outputs/bonus.md)
+
+### 9.1 Does night usage spill over into day orders?
+**Answer: barely. Night orders are extra orders, not a gateway to more day orders.**
+- **Experiment (causal).** Free night delivery moved day margin by +₹5.37 per customer (95% CI +₹0.54 to +₹10.20, p = 0.029). After correcting for testing three day-time outcomes, it is not significant (Holm p = 0.088). Day orders changed by +0.037 per customer (not significant). Even counting this possible day-time gain, the experiment loses ₹7.75 per customer overall.
+- **Cohort view (descriptive).** I compared the 8,968 customers who became night users with the 33,032 who did not, matched on how often they ordered before launch. Their day orders per week changed by the same amount (difference −0.004). Night orders didn't take orders away from the day either.
+
+### 9.2 Four-week forecast of night orders and margin (weeks 17-20)
+![Night forecast](../outputs/bonus_forecast.svg)
+
+I compared four simple models by fitting each on the first 28 nights and predicting the last 28:
+
+| Model | Error per night (orders) | Error per week |
+|---|---:|---:|
+| **Naive (average of the last 7 nights)** | **15.1** | **0.9%** |
+| Exponential smoothing | 15.4 | 1.6% |
+| Decay to a plateau | 33.6 | 5.5% |
+| Linear trend | 36.8 | 6.3% |
+
+The trend models assume the early fall continues, and it doesn't: volume has levelled off. So the naive model wins.
+
+**Forecast:**
+- About **3,540 night orders a week** (80% range in week 20: 3,400 to 3,680).
+- About **−₹93,000 a week**, or **−₹3.7 lakh over the 4 weeks**.
+- Break-even needs about 5,540 orders a week, far above even the top of the range.
+
+**Policy scenarios over the same 4 weeks**, based on how each experiment group ordered in weeks 13-16, after the novelty had faded:
+
+| Scenario | Night orders | 4-week night margin |
+|---|---:|---:|
+| Everyone pays the ₹25 fee | 13,641 | **−₹2.21 lakh** |
+| As now (half pay, half free) | 14,152 | −₹3.73 lakh |
+| Everyone gets free delivery | 14,658 | −₹5.23 lakh |
+
+### 9.3 Night P&L under policy options (supports the CFO memo)
+
+| Option (8 post-launch weeks) | Night margin |
+|---|---:|
+| As run (half free delivery, 16 stores) | −₹7.15 lakh |
+| Fee for everyone, 16 stores | −₹4.46 lakh |
+| Fee for everyone, close Gurugram and Hyderabad nights | +₹0.16 lakh |
+| Fee for everyone, 2 night stores per city, 90% of orders kept | **+₹4.23 lakh** (assumption to test in a pilot) |
+
+By city, with the fee: Bengaluru gets 42.6 orders per store-night against a 39.1 break-even, Mumbai 36.7 vs 39.0, Gurugram 21.1 vs 39.6 and Hyderabad 21.5 vs 37.6.
+
+---
 
 ## 10. Appendix: reproduce
 ```bash
 pip install -r requirements.txt
 python src/download_data.py
 python src/run_pipeline.py
+python src/experiment.py
+python src/bonus.py
+streamlit run app/dashboard.py
 ```
