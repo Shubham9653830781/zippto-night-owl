@@ -25,6 +25,14 @@ Where AI helped, how I checked it, and where it was wrong. Updated every day.
 | 24 Dec | Dashboard | First run crashed: DuckDB writes packaging cost as DECIMAL, which pandas can't mix with floats | Read the error trace | **Wrong at first.** Added a `to_float()` step on load |
 | 24 Dec | Dashboard visuals | Waterfall coloured the cost bars inconsistently and printed "−0" for zero day store cost; the margin showed as "₹-24.36" | Looked at screenshots of every tab | **Wrong at first.** Fixed bar measures, hid zero labels, wrote a proper signed-rupee format |
 | 24 Dec | Dashboard numbers | Built the KPIs | Automated app test: KPIs match the report exactly (316,981 orders; night after launch −₹24.36, AOV ₹475.08, on-time 80.3%). Cold start from an empty folder works | Verified |
+| 25 Dec | Spillover | Estimated the effect of free night delivery on day orders, GMV and margin, adjusted for pre-period orders and city | Applied a Holm correction across the 3 day-time outcomes; checked that the ₹7.75 total already includes day margin | Correct. The day-margin effect (p = 0.029) is not significant after correction (0.088) |
+| 25 Dec | Forecast | Proposed four models and a backtest (fit on 28 nights, predict 28) | Compared errors; plotted forecast against history | The naive model won (0.9% weekly error); trend models over-predicted the decline |
+| 25 Dec | Policy scenarios | First version scaled each group's orders by its share of night *orders* | Sanity check: "everyone pays the fee" showed *more* orders than free delivery, which is impossible | **Wrong at first.** Must divide by each group's share of *customers*. Fixed: fee 13,641 vs free 14,658 orders |
+| 25 Dec | Store consolidation | Modelled 2 night stores per city keeping 90% of orders | Flagged the 90% and unchanged-rider-cost assumptions as untested | Shown as a pilot to run, not a forecast |
+| 25 Dec | CFO memo | Drafted the memo from the analysis tables | Checked every number in the memo against `outputs/*.md` | One wording error fixed (the scenario bug *overstated* the fee vs free gap) |
 
 ## Where I chose not to rely on AI
-- _(fill in as you go: e.g. the final business decision in the CFO memo)_
+- The final recommendation in the CFO memo (end free delivery, pilot fewer stores, keep Bengaluru) and its go/no-go rule (at least 39 orders per store-night, at least 75% on time)
+- Which reading to use where a question had two (Q3 delivered vs all orders; Q10 duplicates after vs before removing tests)
+- Treating the 90% order-retention for store consolidation as an assumption to test, not a result
+- _(Shubham: check each line is your own view and add your own)_
