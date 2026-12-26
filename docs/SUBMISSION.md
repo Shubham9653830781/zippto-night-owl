@@ -1,6 +1,6 @@
 # Submission sheet (Round 2 · Data Analyst (Gen AI) · Build)
 
-Copy each field into the portal exactly as written. Links lock once you submit.
+The links and text submitted to the portal.
 
 | Portal field | What to paste |
 |---|---|
@@ -37,4 +37,4 @@ Next: end free delivery and pilot 2 night stores per city in Gurugram and Hydera
 | Bonus: day spillover, 4-week forecast | 9 | `src/bonus.py` |
 
 ## Declaration
-"My repo is public, my dashboard and report open without a login, and I did this analysis myself." Tick it only after reading the report and `docs/DAILY_REPORT.md`, so you can explain every step in the walkthrough.
+"My repo is public, my dashboard and report open without a login, and I did this analysis myself."
