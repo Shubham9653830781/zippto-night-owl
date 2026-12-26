@@ -1,7 +1,6 @@
 # Daily Report: Zippto Night Owl
 
-A day-by-day record of the project: what was done, **why**, how it was checked, and the questions to be ready for in the walkthrough.
-Read this from top to bottom and you can explain the whole project.
+A day-by-day record of the project: what was done, **why**, and how it was checked.
 
 ---
 
@@ -29,7 +28,7 @@ Read this from top to bottom and you can explain the whole project.
   - Rider cost per order, by hour: **₹58** at night, ₹42 in the shoulder hours, ₹34 by day
   - Night store cost: **₹2,300 per store per night**
 
-### What we must deliver (and the points)
+### What we must deliver
 | # | Item | Points |
 |---|---|---:|
 | M1 | Data quality: every issue, rows affected, fix, counts before and after | 12 |
@@ -40,8 +39,6 @@ Read this from top to bottom and you can explain the whole project.
 | M6 | One-page CFO memo | 10 |
 | M7 | AI judgment: where AI helped and where it was wrong | 8 |
 | Bonus | Day spillover, 4-week forecast, "ask the data" chat | +30 |
-
-**Scoring:** the project is capped at 100 points. **Final score = 50% project + 50% AI walkthrough.** A mandatory item only counts if it works on the live link.
 
 ### Progress tracker
 | Item | Status |
@@ -197,25 +194,6 @@ Read this from top to bottom and you can explain the whole project.
   - `NIGHT15` (~5k orders)
   - Both are capped at ₹75
 
-#### Walkthrough practice: questions and answers
-> **Q: Tell me about one cleaning decision you made.**
-> A: Duplicates. Only 1,127 of the 3,685 duplicates were exact copies. The rest were the same order in both systems with different time zones and city spellings. I normalised city and time first, then removed duplicates on `order_id`. I checked that the copies agree on every business field after normalising, so keeping the app copy doesn't change any number.
-
-> **Q: Why does the time zone matter so much here?**
-> A: The question is about a midnight-to-4 AM window. A 1 AM IST order is stored by legacy_pos as 7:30 PM UTC the day before. Without converting, about 30% of night orders (all the legacy_pos ones) would be counted as evening orders, and the night economics would be wrong.
-
-> **Q: How did you treat refunds?**
-> A: Refunds were separate negative rows, logged 6 hours after the order. I attached each one to its original order, so the order count stays right and the refund lands in the hour the order was placed. Otherwise an 8 PM refunded order shows up as a 2 AM night order, which is how I found night orders before the service even launched.
-
-> **Q: How do you know the cleaning is correct?**
-> A: There are 14 integrity checks that must all be zero, and I rebuilt the cleaning separately in pandas. Every total matched exactly.
-
-> **Q: Where was AI wrong?**
-> A: The first approach to duplicates was a full-row `drop_duplicates()`, which misses 2,558 duplicates. The first city mapping also missed values with a trailing space. My integrity checks caught both.
-
-> **Q: Why keep cancelled orders?**
-> A: They are real customer attempts, needed for cancellation questions. I flag them and exclude them from revenue and on-time metrics.
-
 **Next (Day 2):** unit economics, i.e. the contribution margin per order by hour band and city, and the answer to "are night orders margin-positive?"
 
 ---
@@ -313,25 +291,6 @@ Growth's argument is that nights build a **habit**: night customers might order 
    - margin = revenue − costs on every row
 2. **Independent rebuild in pandas** from the raw cost sheet gives the same night (−24.36), day (+94.88), break-even (50.1), city and group numbers.
 
-#### Walkthrough practice: questions and answers
-> **Q: How did you compute margin?**
-> A: Per delivered order: net revenue is 22% of GMV after refunds and discounts, plus the delivery fee. Then I subtract the rider cost for that hour, ₹7 packaging, and for night orders a share of the ₹2,300 store cost, split across the orders that store delivered that night, as the cost sheet says. A night order averages −₹24.36 and a day order +₹94.88.
-
-> **Q: Why does a day order carry no store cost?**
-> A: The cost sheet only gives the incremental cost of keeping stores open at night. Day costs are fixed: they exist whether or not we run nights, so they don't belong in the night-versus-day decision.
-
-> **Q: What if a store had a night with zero orders?**
-> A: I built a table of every store-night first, so a zero-order night would still count its ₹2,300 in the totals. In this data the minimum was 10 orders, so nothing was lost, and a check confirms the cost charged to orders equals the cost paid.
-
-> **Q: Are night orders margin-positive?**
-> A: No. They're positive before the store cost (+₹45.87), but the store cost is ₹70 per order, because stores average 33 orders a night against a break-even of 50. Only Bengaluru and Mumbai come close, and only for customers paying the ₹25 fee.
-
-> **Q: How sensitive is your answer to your assumptions?**
-> A: If refunds count as full cash loss, night goes from −₹24 to −₹34. Spreading store cost differently changes which store looks worse but not the total. The conclusion holds either way.
-
-> **Q: So should the CFO shut nights down?**
-> A: Not yet. M2 shows nights lose money on their own. But if free delivery or night service makes customers order more during the day, that extra profit could cover it. I test that in the experiment readout before recommending anything.
-
 **Next (Day 3):** the experiment readout (M4). Were the groups balanced? Did free delivery raise conversion, frequency, AOV and margin? Is the effect real (significance), and does it fade (novelty)?
 
 ---
@@ -413,28 +372,6 @@ Growth's argument is that nights build a **habit**: night customers might order 
 4. **Many metrics tested.** Holm correction was applied, and the key results stay significant.
 5. **Only one price was tested.** We know ₹0 vs ₹25. We don't know what ₹10 would do.
 
-#### Walkthrough practice: questions and answers
-> **Q: How did you check the randomisation?**
-> A: Three ways. The group sizes are 50.2/49.8, with chi-square p = 0.34, so there's no sample-ratio mismatch. Before the experiment both groups had the same orders, spend, active weeks and city mix. Two small differences, tenure and prior-activity share, are significant only because the sample is big. Their standardised differences are 0.03, far below 0.1, and adjusting for them in a regression doesn't change any effect.
-
-> **Q: What was the effect on conversion, frequency, AOV and margin?**
-> A: Conversion: no change (+0.4 points, not significant). Frequency: +15% night orders per customer, all from existing night users. AOV: no change. Margin: night margin per customer down ₹12.73, total margin down ₹7.75 (95% CI −₹13.93 to −₹1.57, p = 0.014).
-
-> **Q: Why use margin before store cost for the experiment?**
-> A: The night store cost is fixed. Stores are open for both groups, so an extra order doesn't add store cost. The fair comparison is the money that actually changes: fees, goods margin, rider and packaging. The M2 allocation shows a bigger loss, so my number is the conservative one.
-
-> **Q: Is there a novelty effect?**
-> A: Yes, a strong one. The lift is +37% in launch week and 0% by week 16, and it's not significant in the last two weeks. A treated × week interaction with customer-clustered standard errors shows it shrinks every week, p < 0.0001.
-
-> **Q: Could the experiment result be wrong?**
-> A: The main risks are a short window, a hidden day habit, small balance differences, and multiple testing. The trend is downward, so a longer window would likely look worse. Even the most optimistic day effect, the top of its CI at ₹8.63 per customer, doesn't cover the ₹12.73 night loss. The adjusted regression and Holm correction don't change the conclusion. What I can't rule out is a different price: only ₹0 vs ₹25 was tested.
-
-> **Q: Why intention-to-treat?**
-> A: Comparing only customers who ordered would let each group pick its best customers, which is biased. ITT compares everyone assigned, which is exactly the effect of the policy "offer free delivery".
-
-> **Q: What do you recommend?**
-> A: Stop free night delivery and keep the ₹25 fee. Its lift is temporary, it recruits nobody new, and every extra order costs ₹168 to earn ₹59.
-
 **Next (Day 4):** the live dashboard (M5) and, as soon as they arrive, the 12 business questions (M3).
 
 ### Day 4 · Thu 24 Dec: The 12 questions (M3) and the live dashboard (M5)
@@ -474,8 +411,6 @@ The rules that apply to every question:
 - Q3: share of *delivered* orders (16.89%) vs all orders (17.12%).
 - Q10: duplicates counted after removing tests (3,685) vs before (3,702).
 
-The interviewer may push here. The point is that I *knew* the other reading existed and chose one on purpose.
-
 #### Part 2: the dashboard (M5)
 **Tool: Streamlit** (Python) on Streamlit Community Cloud. It's free, has a public link with no login, and runs the same Python and SQL as the report. Power BI or Looker would mean copying the logic into a second tool, where the numbers could drift apart.
 
@@ -503,7 +438,7 @@ This takes about 12 s. So the dashboard is *guaranteed* to match the report: it'
 - "Day orders after launch" does the same for day orders.
 - "Reset all filters" puts every filter back to its default.
 
-This is the fastest way to show the interviewer that the dashboard and report agree.
+This is the fastest way to check that the dashboard and the report agree.
 
 **Design choices:**
 - Each city always keeps its own colour, whatever the filter.
@@ -516,29 +451,10 @@ This is the fastest way to show the interviewer that the dashboard and report ag
 3. **Screenshots of every tab** were reviewed. Overlapping labels, a "−0" label and a wrong colour were fixed.
 4. **M3 answers re-computed in pandas:** all 12 identical.
 
-#### Things that went wrong today (good walkthrough stories)
+#### Things that went wrong today
 - **The organizers moved the dataset.** The old GitHub link now returns 404. I found the new v1.1 link on the portal and compared every file's checksum and size with v1: identical. The v1.1 README also says the data is unchanged. The download script tries the new link first and the old one as a fallback.
 - **Decimal bug.** DuckDB stores packaging cost as an exact DECIMAL type. pandas can't add that to normal numbers, so the dashboard crashed. Fixed by converting those columns to float on load.
 - **Format bug in the SQL.** I wrote `%%` to print a percent sign. DuckDB's `format()` doesn't need that, so "22%%" appeared in the output. Fixed.
-
-#### Walkthrough practice: questions and answers
-> **Q: Why Streamlit and not Power BI?**
-> A: It's the same code as the analysis. The live app rebuilds its data with the exact pipeline that produced the report, so the two can't disagree. It's public with no login, and it's free to host.
-
-> **Q: How does the dashboard calculate margin per order?**
-> A: It uses the order-level margin from `sql/02_unit_economics.sql`: 22% of (GMV − refund − discount), plus the delivery fee, minus rider cost by hour, minus ₹7 packaging, minus the night store cost. That's ₹2,300 per store-night spread over that night's orders. The KPI is the average over the orders in the filter.
-
-> **Q: Show me that the dashboard matches the report.**
-> A: Click "Night orders after launch". It shows 29,343 orders, AOV ₹475.08, margin −₹24.36 and on-time 80.3%, the same as Q3-Q6 in the report.
-
-> **Q: Q3 says 16.89%. Why not 17.12%?**
-> A: The question is about orders, and I used delivered orders as the brief defines. Counting cancelled orders too gives 17.12%. I report both so the reader can choose. It doesn't change any conclusion.
-
-> **Q: Why is the repeat rate on the dashboard different from 85.72%?**
-> A: The dashboard computes repeat rate *within the current filter*. With the "night after launch" view, it gives 85.7%, the same as Q8. With all filters open, it measures repeat across all orders, which is higher (93.2%).
-
-> **Q: The dataset link changed during the competition. How do you know your data is right?**
-> A: I compared the CRC checksum and size of every file in v1 and v1.1. They're identical, and the organizers' README says the data didn't change. Only the README and the questions file were added.
 
 **Next (Day 5):** the CFO memo (M6), the AI-judgment summary (M7), and the bonus analyses: does night use carry into the day, a 4-week night forecast, and possibly "ask the data".
 
@@ -592,26 +508,10 @@ The forecast range widens each week ahead, because further ahead is less certain
    - Night refunds are higher.
 
 #### Part 5: AI judgment (M7)
-Report section 8 lists 8 places the AI was wrong, how each was caught, and what it would have cost. It also lists **my own calls**: decisions that needed judgement, not code. **Read that list and make sure each one is truly your view. The interviewer will ask.**
+Report section 8 lists 8 places the AI was wrong, how each was caught, and what it would have cost. It also lists **my own calls**: decisions that needed judgement, not code.
 
-#### Something that went wrong today (a good walkthrough story)
+#### Something that went wrong today
 **The scenario bug.** My first scenario table said "everyone pays the fee" would give *more* night orders than "everyone gets free delivery". That can't be right. I had scaled orders by each group's share of *orders* instead of its share of *customers*. After the fix: fee 13,641 orders vs free 14,658. The lesson: always check that a result points the way common sense says it should.
-
-#### Walkthrough practice: questions and answers
-> **Q: Your memo says end free delivery. Couldn't it pay off later, through loyalty?**
-> A: The test checked that. The lift fell from +37% in week 9 to about 0% by week 16, and free-delivery customers didn't order more by day either (not significant after correction). So there's no sign of a long-term payback, and every week costs money.
-
-> **Q: Why recommend a pilot instead of just closing Gurugram and Hyderabad nights?**
-> A: Closing them only gets night to about break-even. Consolidating to 2 stores could earn +₹4.2 lakh per 8 weeks, but that rests on keeping 90% of orders at the same rider cost, which I can't know from this data. A 4-week pilot with a clear go/no-go rule tests it cheaply, and closing remains the fallback.
-
-> **Q: How did you choose the forecast model?**
-> A: A backtest. I fit four models on the first 4 weeks and predicted the next 4. The naive model was most accurate (0.9% weekly error), because night volume levelled off after the novelty wore off. A trend model would have kept forecasting decline.
-
-> **Q: How sure are you about the forecast?**
-> A: For 4 weeks with stable volume, fairly sure: the 80% range is about ±4%. The bigger risks are things the data can't see, like the fee coming back, a store closing, or December festivals. So I'd treat it as the "nothing changes" case.
-
-> **Q: Does night cannibalise day orders?**
-> A: No. Night users' day orders per week changed by the same amount as everyone else's (difference −0.004 orders a week).
 
 **Next (Day 6, Sat 26 Dec):** a final read of the whole report, the PDF, the 3-line description, an incognito check of every link, and submission. The "ask the data" chat only if time allows.
 
@@ -633,13 +533,3 @@ Report section 8 lists 8 places the AI was wrong, how each was caught, and what 
 - Q6 note: there were no zero-order store-nights (every one had at least 10 orders), so I reworded it.
 - Refunds: 4.62% vs 2.99% is the share of *orders* refunded; Q9's 2.72% vs 1.81% is the share of *GMV*. Both are now labelled, so they don't look contradictory.
 - "Free delivery *causes* 79% of the night loss" became "*accounts for*": it's a share, not a causal claim.
-
-#### Walkthrough practice: last questions
-> **Q: How do you know the numbers in your report are right?**
-> A: Three ways. Every cleaning step has integrity checks that must equal 0. All key numbers were rebuilt independently in pandas. And on the last day I rebuilt the whole project from the raw data in an empty folder: every output matched byte for byte.
-
-> **Q: Your refund rate is 4.62% in one place and 2.72% in another. Which is right?**
-> A: Both. 4.62% of night orders had a refund; refunds were 2.72% of night GMV, because most refunds are partial.
-
-> **Q: In one sentence, what should the CFO do?**
-> A: Charge the ₹25 night fee to everyone now, and trial 2 night stores per city in Gurugram and Hyderabad. Night only pays when each store gets about 39+ orders a night.
