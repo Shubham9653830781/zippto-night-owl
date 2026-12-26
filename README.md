@@ -7,7 +7,7 @@ Zippto launched midnight-to-4 AM delivery in 4 cities on 28 Sep 2026 and waived 
 | Deliverable | Link |
 |---|---|
 | Report (incl. CFO memo) | [report/REPORT.pdf](report/REPORT.pdf) · [read on GitHub](report/REPORT.md) |
-| Live dashboard | [zippto-night-owl-sm9653.streamlit.app](https://zippto-night-owl-sm9653.streamlit.app) |
+| Live dashboard | [zippto-night-owl-sm9653.streamlit.app](https://zippto-night-owl-sm9653.streamlit.app) (if it shows "Zzzz", click *Yes, get this app back up!*: it opens in about a minute) |
 
 ## How to reproduce
 
