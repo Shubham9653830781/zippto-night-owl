@@ -3,7 +3,7 @@
 **Author:** Shubham Meena · India AI Open, Round 2 · Data Analyst (Gen AI), Build
 **Repo:** https://github.com/Shubham9653830781/zippto-night-owl · **Dashboard:** https://zippto-night-owl-sm9653.streamlit.app
 
-> Working draft. Sections are filled in as each part of the analysis is completed; the final version is exported to PDF.
+> Final version, 26 Dec 2026. Every number in this report is produced by the code in the repo; a fresh rebuild from the raw data reproduces all outputs exactly.
 
 ## Contents
 1. CFO memo (one page)
@@ -21,15 +21,15 @@
 
 ## 1. CFO memo
 
-**To:** CFO, Zippto · **From:** Shubham Meena, Data Analyst · **Re:** Night service (00:00-04:00) after 8 weeks · **Date:** 25 Dec 2026
+**To:** CFO, Zippto · **From:** Shubham Meena, Data Analyst · **Re:** Night service (00:00-04:00) after 8 weeks · **Date:** 26 Dec 2026
 
-**Bottom line.** Night orders lose money: **−₹24.36 per order, −₹7.15 lakh over the first 8 weeks**, while day orders earn +₹94.88. Free night delivery makes it worse. Night can still pay for itself, but only with the fee back and fewer night stores.
+**Decision.** End free night delivery now, and test fewer night stores before expanding nights. Night orders lose money: **−₹24.36 per order, −₹7.15 lakh over the first 8 weeks**, while day orders earn +₹94.88. Free night delivery makes it worse. Nights can still pay for themselves, but only with the fee back and fewer night stores.
 
-**Why nights lose money.** Each night order earns ₹45.87 before store cost. The fixed ₹2,300 per store-night then costs ₹70.23 per order, because a store gets only **32.7 orders a night against 50.1 needed to break even**. Gurugram and Hyderabad are the worst at about 21 orders per store-night. Bengaluru already clears break-even when customers pay the fee. Night deliveries are faster than day ones (80% vs 67% on time) and customers come back (86% repeat), so the problem is cost per order, not demand or service.
+**Evidence 1: the cost is the store, not the customer.** Each night order earns ₹45.87 before store cost. The fixed ₹2,300 per store-night then costs ₹70.23 per order, because a store gets only **32.7 orders a night against 50.1 needed to break even**. Gurugram and Hyderabad are the worst at about 21 orders per store-night. Bengaluru already clears break-even when customers pay the fee. Night deliveries are faster than day ones (80% vs 67% on time) and customers come back (86% repeat), so the problem is cost per order, not demand or service.
 
-**The free-delivery test (42,000 customers, randomised).** Free delivery raised night orders by 14.85% per customer. Margin still fell by **₹7.75 per customer** (95% CI −₹13.93 to −₹1.57), counting any small rise in day orders. Each extra order cost ₹168 in waived fees and earned only ₹59. The lift faded week by week from +37% to about 0% by week 16. Night users don't order more by day either.
+**Evidence 2: free delivery buys orders at a loss (randomised test, 42,000 customers).** Free delivery raised night orders by 14.85% per customer. Margin still fell by **₹7.75 per customer** (95% CI −₹13.93 to −₹1.57), counting any small rise in day orders. Each extra order cost ₹168 in waived fees and earned only ₹59. The lift faded week by week from +37% to about 0% by week 16. Night users don't order more by day either.
 
-**Outlook.** If nothing changes, night orders level off at about 3,540 a week. That is −₹93,000 a week, or **−₹3.7 lakh over the next 4 weeks**. Break-even would need about 5,540 orders a week.
+**Evidence 3: it is not fixing itself.** If nothing changes, night orders level off at about 3,540 a week. That is −₹93,000 a week, or **−₹3.7 lakh over the next 4 weeks**. Break-even would need about 5,540 orders a week.
 
 **Recommendations**
 1. **End free night delivery now and charge the ₹25 fee to everyone.** Saves about ₹1.5 lakh per 4 weeks compared with today. Low risk: the extra orders it bought have already faded away.
@@ -159,7 +159,7 @@ Day margins are identical across cities, at about ₹95. The whole difference at
 | Control (₹25 fee) | 13,589 | 25.00 | 124.13 | **−11.17** | −1,51,791 |
 | Free delivery (₹0) | 15,754 | 0.00 | 99.43 | **−35.74** | −5,63,102 |
 
-The fee waiver costs ₹25 on every free-delivery night order, so the free-delivery group causes **79%** of the night loss. With the fee charged, the high-volume cities break even: **Bengaluru +₹7.57** and **Mumbai +₹1.33** per order for control customers. Gurugram and Hyderabad lose about ₹40 per order even with the fee. Whether the free-delivery group's extra orders are worth the ₹25 is the experiment question in M4.
+The fee waiver costs ₹25 on every free-delivery night order, so the free-delivery group accounts for **79%** of the night loss. With the fee charged, the high-volume cities break even: **Bengaluru +₹7.57** and **Mumbai +₹1.33** per order for control customers. Gurugram and Hyderabad lose about ₹40 per order even with the fee. Whether the free-delivery group's extra orders are worth the ₹25 is the experiment question in M4.
 
 ![Night CM by city and group](figures/m2_night_cm_city_group.svg)
 
@@ -172,9 +172,11 @@ Weekly night orders slipped from 3,946 in launch week to about 3,540, so orders 
 - **Independent rebuild:** a separate pandas script reproduces night CM −₹24.36, day CM +₹94.88, break-even 50.1, and every city and group figure.
 
 ### Service quality at night (context for M4)
-Night orders are **more often on time** (80.3% against 66.6% by day), probably because roads are empty. They are also **more often refunded** (4.62% against 2.99%).
+Night orders are **more often on time** (80.3% against 66.6% by day), probably because roads are empty. They are also **more often refunded**: 4.62% of night orders against 2.99% of day orders (by value, 2.72% of night GMV against 1.81%, as in Q9).
 
 Query: [`sql/02_unit_economics.sql`](../sql/02_unit_economics.sql) · all tables: [`outputs/unit_economics.md`](../outputs/unit_economics.md) · charts: [`src/charts_unit_economics.py`](../src/charts_unit_economics.py)
+
+---
 
 ## 5. M3 · The 12 business questions
 
@@ -193,13 +195,15 @@ Each answer has its own query in [`sql/04_questions.sql`](../sql/04_questions.sq
 | 3 | Share of orders since launch that are night orders | **16.89%** | 29,343 of 173,726 delivered orders (17.12% if cancelled orders are counted) |
 | 4 | AOV, night vs day, since launch | **Night ₹475.08 · Day ₹575.30** | GMV before refunds and discounts |
 | 5 | On-time %, night vs day, since launch | **Night 80.31% · Day 66.58%** | Delivered within the promised minutes |
-| 6 | Contribution margin per order, night vs day, since launch | **Night −₹24.36 · Day +₹94.88** | Includes every one of the 896 store-nights (₹20,60,800), with zero-order nights counted |
+| 6 | Contribution margin per order, night vs day, since launch | **Night −₹24.36 · Day +₹94.88** | Store cost covers all 896 store-nights (₹20,60,800); every store-night had at least 10 orders, so all of it is charged to orders |
 | 7 | City with the most negative CM per night order | **Hyderabad (−₹54.67)** | Then Gurugram −₹53.49, Mumbai −₹12.34, Bengaluru −₹4.69 |
 | 8 | Night repeat rate since launch | **85.72%** | 7,687 of 8,968 night customers placed 2+ night orders |
 | 9 | Refund rate (refunded GMV / GMV), night vs day, since launch | **Night 2.72% · Day 1.81%** | Refunds counted in the hour of the original order (refund rows are logged 6 h later) |
 | 10 | Duplicate order rows removed | **3,685** | 1,127 exact + 1,015 differing only in city spelling + 1,543 cross-system (UTC vs IST). 3,702 if duplicated test rows are also counted |
 | 11 | Raw rows with UTC timestamps | **102,224** | All `legacy_pos` rows; 101,970 remain after removing test orders |
 | 12 | Night orders per assigned user since launch, and % lift | **Free delivery 0.7467 · Control 0.6501 · lift +14.85%** | All 42,000 assigned users, zeros included; 95% CI +0.067 to +0.126 orders per user (section 6) |
+
+---
 
 ## 6. M4 · Free-delivery experiment
 
@@ -305,6 +309,8 @@ The fee is waived on all ~650 night orders that would have happened anyway, to w
 
 Code: [`sql/03_experiment.sql`](../sql/03_experiment.sql) (customer tables) · [`src/experiment.py`](../src/experiment.py) (tests, CIs, charts) · all tables: [`outputs/experiment.md`](../outputs/experiment.md)
 
+---
+
 ## 7. M5 · Dashboard
 **Live link (public, no login): [https://zippto-night-owl-sm9653.streamlit.app](https://zippto-night-owl-sm9653.streamlit.app)** · code: [`app/dashboard.py`](../app/dashboard.py)
 
@@ -326,6 +332,8 @@ Tested before publishing:
 - an automated app test (no errors, KPIs equal the report),
 - a cold start from an empty folder,
 - a review of every tab.
+
+---
 
 ## 8. M7 · AI judgment
 I used AI tools to help write SQL and Python, draft text and suggest checks. Every result in this report was checked by an independent method before I relied on it. The day-by-day record is in [`AI_LOG.md`](../AI_LOG.md).
