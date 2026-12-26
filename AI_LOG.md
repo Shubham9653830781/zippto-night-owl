@@ -30,6 +30,8 @@ Where AI helped, how I checked it, and where it was wrong. Updated every day.
 | 25 Dec | Policy scenarios | First version scaled each group's orders by its share of night *orders* | Sanity check: "everyone pays the fee" showed *more* orders than free delivery, which is impossible | **Wrong at first.** Must divide by each group's share of *customers*. Fixed: fee 13,641 vs free 14,658 orders |
 | 25 Dec | Store consolidation | Modelled 2 night stores per city keeping 90% of orders | Flagged the 90% and unchanged-rider-cost assumptions as untested | Shown as a pilot to run, not a forecast |
 | 25 Dec | CFO memo | Drafted the memo from the analysis tables | Checked every number in the memo against `outputs/*.md` | One wording error fixed (the scenario bug *overstated* the fee vs free gap) |
+| 26 Dec | Final review | Rebuilt the whole project from the GitHub copy in an empty folder | Compared every output file and chart with the committed versions | Identical, byte for byte |
+| 26 Dec | Report PDF | First PDF build collapsed lists that follow a line of text into plain paragraphs (GitHub shows them correctly) | Looked at the rendered memo page | **Wrong at first.** The PDF converter needs a blank line before a list; the build script now adds it |
 
 ## Where I chose not to rely on AI
 - The final recommendation in the CFO memo (end free delivery, pilot fewer stores, keep Bengaluru) and its go/no-go rule (at least 39 orders per store-night, at least 75% on time)
