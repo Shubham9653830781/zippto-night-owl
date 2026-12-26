@@ -53,7 +53,8 @@ Read this from top to bottom and you can explain the whole project.
 | M5 Dashboard | ✅ Built and tested (Day 4); live link in README |
 | M6 CFO memo | ✅ Done (Day 5), report section 1 |
 | M7 AI judgment | ✅ Summary in report section 8; log in `AI_LOG.md` |
-| Bonus | ✅ Spillover + forecast + policy options (Day 5); "ask the data" chat optional, Day 6 |
+| Bonus | ✅ Spillover + forecast + policy options (Day 5) |
+| Final report PDF + submission | ✅ Day 6 (`report/REPORT.pdf`, `docs/SUBMISSION.md`) |
 
 ### Words you must know
 | Word | Meaning in this project |
@@ -613,3 +614,32 @@ Report section 8 lists 8 places the AI was wrong, how each was caught, and what 
 > A: No. Night users' day orders per week changed by the same amount as everyone else's (difference −0.004 orders a week).
 
 **Next (Day 6, Sat 26 Dec):** a final read of the whole report, the PDF, the 3-line description, an incognito check of every link, and submission. The "ask the data" chat only if time allows.
+
+### Day 6 · Sat 26 Dec: Final review, PDF report, submission
+**Files added today:**
+- `report/REPORT.pdf`: the final 14-page report (the CFO memo is page 2)
+- `src/build_report_pdf.py`: builds the PDF from `report/REPORT.md`
+- `docs/SUBMISSION.md`: exactly what to paste into each portal field
+
+#### What I checked against the brief's "Before you submit" list
+1. **Commits across the 5 days:** commits on 21, 22, 23, 24, 25 and 26 Dec.
+2. **Queries match the numbers:** I copied the repo from GitHub into an empty folder, rebuilt everything from the raw zip, and compared. Every output table and every chart came out **byte for byte identical**. This is the strongest proof that the report and the code agree.
+3. **All 12 questions answered:** report section 5.
+4. **CFO memo is one page:** it's page 2 of the PDF, alone on its page. The rubric asks for "the decision, 3 pieces of evidence and the risks", so the memo now labels them **Decision**, **Evidence 1-3** and **Risks**.
+5. **Dashboard opens without login:** set to public in Streamlit.
+
+#### Small fixes from the final read
+- Removed the "working draft" note.
+- Q6 note: there were no zero-order store-nights (every one had at least 10 orders), so I reworded it.
+- Refunds: 4.62% vs 2.99% is the share of *orders* refunded; Q9's 2.72% vs 1.81% is the share of *GMV*. Both are now labelled, so they don't look contradictory.
+- "Free delivery *causes* 79% of the night loss" became "*accounts for*": it's a share, not a causal claim.
+
+#### Walkthrough practice: last questions
+> **Q: How do you know the numbers in your report are right?**
+> A: Three ways. Every cleaning step has integrity checks that must equal 0. All key numbers were rebuilt independently in pandas. And on the last day I rebuilt the whole project from the raw data in an empty folder: every output matched byte for byte.
+
+> **Q: Your refund rate is 4.62% in one place and 2.72% in another. Which is right?**
+> A: Both. 4.62% of night orders had a refund; refunds were 2.72% of night GMV, because most refunds are partial.
+
+> **Q: In one sentence, what should the CFO do?**
+> A: Charge the ₹25 night fee to everyone now, and trial 2 night stores per city in Gurugram and Hyderabad. Night only pays when each store gets about 39+ orders a night.
