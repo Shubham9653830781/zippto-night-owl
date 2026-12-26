@@ -37,4 +37,3 @@ Where AI helped, how I checked it, and where it was wrong. Updated every day.
 - The final recommendation in the CFO memo (end free delivery, pilot fewer stores, keep Bengaluru) and its go/no-go rule (at least 39 orders per store-night, at least 75% on time)
 - Which reading to use where a question had two (Q3 delivered vs all orders; Q10 duplicates after vs before removing tests)
 - Treating the 90% order-retention for store consolidation as an assumption to test, not a result
-- _(Shubham: check each line is your own view and add your own)_
