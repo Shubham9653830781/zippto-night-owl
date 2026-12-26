@@ -19,7 +19,7 @@ Next: end free delivery and pilot 2 night stores per city in Gurugram and Hydera
 | Check | Status |
 |---|---|
 | Repo is public, with commits across the 5 days | ✅ Commits on 21, 22, 23, 24, 25 and 26 Dec |
-| Dashboard opens in an incognito window, filters work | ✅ Set to public in Streamlit; filters and quick views tested. **Open it once in an incognito window before submitting.** |
+| Dashboard opens in an incognito window, filters work | ✅ Set to public in Streamlit; filters and quick views tested; cold start on Streamlit's servers takes about 1 minute. **Open it once in an incognito window right before submitting, so it is awake.** |
 | Report answers all 12 business questions | ✅ Report section 5 (and `outputs/answers.md`) |
 | CFO memo is in the report (1 page) | ✅ Report section 1, page 2 of the PDF, exactly one page |
 | Queries in the repo match the numbers in the report | ✅ Fresh rebuild from the raw zip (26 Dec) reproduces every output file and chart byte for byte |
