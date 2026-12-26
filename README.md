@@ -6,7 +6,7 @@ Zippto launched midnight-to-4 AM delivery in 4 cities on 28 Sep 2026 and waived 
 
 | Deliverable | Link |
 |---|---|
-| Report (incl. CFO memo) | _coming_ |
+| Report (incl. CFO memo) | [report/REPORT.pdf](report/REPORT.pdf) · [read on GitHub](report/REPORT.md) |
 | Live dashboard | [zippto-night-owl-sm9653.streamlit.app](https://zippto-night-owl-sm9653.streamlit.app) |
 
 ## How to reproduce
@@ -38,6 +38,8 @@ streamlit run app/dashboard.py        # M5 dashboard (builds the data itself if 
 | `src/experiment.py` | M4 statistics: randomisation checks, z / Welch / delta-method tests, Holm, novelty, by city, charts |
 | `outputs/unit_economics.md` | All M2 tables (generated) |
 | `outputs/experiment.md` | All M4 tables (generated) |
+| `docs/SUBMISSION.md` | Submission sheet: links, 3-line description, checklist |
+| `src/build_report_pdf.py` | Builds `report/REPORT.pdf` from `report/REPORT.md` |
 | `outputs/bonus.md` | Bonus tables: spillover, forecast backtest and forecast, policy options (generated) |
 | `outputs/answers.md` | The 12 answers with notes (generated) |
 | `report/REPORT.md` | The submission report (exported to PDF at the end) |
