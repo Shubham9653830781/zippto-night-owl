@@ -314,6 +314,8 @@ Code: [`sql/03_experiment.sql`](../sql/03_experiment.sql) (customer tables) · [
 ## 7. M5 · Dashboard
 **Live link (public, no login): [https://zippto-night-owl-sm9653.streamlit.app](https://zippto-night-owl-sm9653.streamlit.app)** · code: [`app/dashboard.py`](../app/dashboard.py)
 
+> Streamlit's free hosting puts apps to sleep after a period without visitors. If you see a "Zzzz" page, click **Yes, get this app back up!**: the app rebuilds its data from the official dataset and opens in about a minute, with no login.
+
 Built in Streamlit. On first start the live app downloads the official dataset and runs the same pipeline as this report (`src/run_pipeline.py`), so its numbers come from the same SQL.
 
 | The brief asks for | On the dashboard |
